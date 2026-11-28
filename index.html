@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마돈다 — 서비스 개편 준비 중</title>
+<meta name="description" content="마돈다는 서비스 개편을 준비하고 있습니다. 경마 기록과 데이터를 보기 쉽게 정리해 보여주는 정보 서비스입니다.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="마돈다 — 서비스 개편 준비 중">
+<meta property="og:description" content="더 나은 모습으로 다시 찾아뵙기 위해 준비하고 있습니다.">
+<meta property="og:type" content="website">
+<!--
+  ============================================================
+  madonda.kr 점검/준비 중 페이지 — 단일 파일, 외부 의존 0.
+  폰트·이미지·스크립트를 외부에서 받지 않으므로 어디에 올려도 그대로 뜬다
+  (nginx 루트 / GitHub Pages / 오브젝트 스토리지 정적 호스팅 / 도메인 파킹).
+
+  ⚠️ 문구 원칙 (docs/DESIGN_SYSTEM.md §0 정직성):
+     - 마권 구매·베팅을 권유하는 표현을 쓰지 않는다.
+     - 적중·수익을 약속하거나 암시하지 않는다. 숫자를 쓰지 않는다.
+     - 재개 날짜를 단정하지 않는다(지키지 못할 약속이 된다).
+     색 토큰은 DESIGN_SYSTEM.md 승인값. 그린 글자는 반드시 흰 배경 위에만
+     (#2C7F5F 는 회색 배경 #F4F4F5 위에서 4.43:1 로 AA 미달).
+
+  TODO(청록): 문의 이메일을 정하면 아래 .contact 블록의 주소를 채울 것.
+              정하기 전에는 블록째 비워 두는 편이 낫다(없는 주소를 적지 않는다).
+  ============================================================
+-->
+<style>
+  :root {
+    --primary:        #3AAA7F;
+    --primary-strong: #2C7F5F;
+    --text-primary:   #18181B;
+    --text-secondary: #45454C;
+    --text-tertiary:  #636369;
+    --background:     #F4F4F5;
+    --surface:        #FFFFFF;
+    --border:         #E4E4E7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --primary:        #4FC095;
+      --primary-strong: #7FD9B5;
+      --text-primary:   #F4F4F5;
+      --text-secondary: #C9C9CF;
+      --text-tertiary:  #A1A1AA;
+      --background:     #141417;
+      --surface:        #1D1D21;
+      --border:         #33333A;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Pretendard Variable", Pretendard, "Noto Sans KR",
+                 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+                 "Malgun Gothic", sans-serif;
+    background: var(--background);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 2.5rem 1.25rem 4rem;
+    min-height: 100vh;
+  }
+  .wrap { width: 100%; max-width: 40rem; }
+
+  /* 브랜드 */
+  .brand { text-align: center; margin-bottom: 2.5rem; }
+  .wordmark {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.375rem;
+  }
+  .wordmark .year { color: var(--text-tertiary); font-weight: 600; font-size: 1.125rem; }
+  .tagline { margin: 0; font-size: 0.875rem; color: var(--text-secondary); }
+
+  /* 카드 — 그린 글자를 쓰는 블록이라 배경을 흰색으로 명시한다 */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .status {
+    display: inline-block;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--primary-strong);
+    border: 1px solid var(--primary-strong);
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    margin-bottom: 1rem;
+  }
+  h1 { font-size: 1.375rem; line-height: 1.5; margin: 0 0 0.875rem; letter-spacing: -0.01em; }
+  .lead { margin: 0 0 0.75rem; color: var(--text-secondary); font-size: 0.9375rem; }
+  .lead:last-child { margin-bottom: 0; }
+
+  /* 원칙 목록 */
+  h2 {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-tertiary);
+    text-transform: none;
+    margin: 0 0 1rem;
+  }
+  ul.principles { list-style: none; margin: 0; padding: 0; }
+  ul.principles li { padding: 0.875rem 0; border-top: 1px solid var(--border); }
+  ul.principles li:first-child { border-top: 0; padding-top: 0; }
+  ul.principles li:last-child { padding-bottom: 0; }
+  .p-title { display: block; font-weight: 700; font-size: 0.9375rem; margin-bottom: 0.1875rem; }
+  .p-body { display: block; font-size: 0.875rem; color: var(--text-secondary); }
+
+  /* 하단 */
+  .notice {
+    font-size: 0.8125rem;
+    color: var(--text-tertiary);
+    text-align: center;
+    margin: 0 0 0.5rem;
+  }
+  .contact { text-align: center; font-size: 0.8125rem; color: var(--text-secondary); }
+  .contact a { color: var(--primary-strong); }
+  footer { margin-top: 2rem; text-align: center; font-size: 0.75rem; color: var(--text-tertiary); }
+
+  @media (min-width: 40rem) {
+    .card { padding: 2.5rem 2.25rem; }
+    h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="brand">
+    <p class="wordmark">마돈다 <span class="year">1922</span></p>
+    <p class="tagline">경마 기록을 보기 쉽게 정리하는 정보 서비스</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <span class="status">개편 준비 중</span>
+      <h1>지금은 잠시 문을 닫고,<br>서비스를 다시 만들고 있습니다.</h1>
+      <p class="lead">
+        화면 구성과 데이터를 처음부터 다시 손보는 중입니다. 준비가 되는 대로
+        이 주소에서 다시 만나실 수 있습니다.
+      </p>
+      <p class="lead">
+        재개 일정은 아직 정해지지 않았습니다. 확정되면 이곳에 먼저 안내하겠습니다.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>다시 열 때도 지킬 것</h2>
+      <ul class="principles">
+        <li>
+          <span class="p-title">마권을 팔지도, 중개하지도 않습니다</span>
+          <span class="p-body">
+            마돈다는 공개된 경주 기록과 성적을 정리해 보여주는 정보 서비스입니다.
+            베팅을 받거나 중개하지 않습니다.
+          </span>
+        </li>
+        <li>
+          <span class="p-title">적중이나 수익을 약속하지 않습니다</span>
+          <span class="p-body">
+            예측은 과거 기록을 정리한 참고 지표일 뿐, 결과를 맞힌다는 보장이 아닙니다.
+            그렇게 읽히는 표현과 숫자를 쓰지 않습니다.
+          </span>
+        </li>
+        <li>
+          <span class="p-title">공식 정보가 언제나 먼저입니다</span>
+          <span class="p-body">
+            출전 정보와 배당의 정본은 한국마사회 공식 발표와 경마장 현장 게시입니다.
+            마돈다 화면은 그것을 보기 쉽게 거드는 보완재입니다.
+          </span>
+        </li>
+        <li>
+          <span class="p-title">숫자를 부풀리지 않습니다</span>
+          <span class="p-body">
+            잘된 기록만 골라 보여주지 않고, 표본이 모자란 수치는 아예 표시하지 않습니다.
+            좋지 않은 결과도 그대로 둡니다.
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <p class="notice">
+      경마 관련 어려움이 있다면 한국도박문제예방치유원 상담전화 <strong>1336</strong>
+      (24시간, 무료)에서 도움을 받을 수 있습니다.
+    </p>
+
+    <!-- TODO(청록): 문의 주소 확정 전까지 이 블록은 주석으로 둔다.
+    <p class="contact">문의 <a href="mailto:__문의_이메일__">__문의_이메일__</a></p>
+    -->
+  </main>
+
+  <footer>
+    <p>마돈다1922 · madonda.kr</p>
+  </footer>
+
+</div>
+</body>
+</html>
