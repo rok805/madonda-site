@@ -3,27 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>마돈다 — 서비스 개편 준비 중</title>
-<meta name="description" content="마돈다는 서비스 개편을 준비하고 있습니다. 경마 기록과 데이터를 보기 쉽게 정리해 보여주는 정보 서비스입니다.">
+<title>마돈다 — 앱으로 만나는 경마 기록</title>
+<meta name="description" content="마돈다는 경마 기록과 데이터를 보기 쉽게 정리해 보여주는 정보 서비스입니다. 이제 앱으로 준비하고 있습니다.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="마돈다 — 서비스 개편 준비 중">
-<meta property="og:description" content="더 나은 모습으로 다시 찾아뵙기 위해 준비하고 있습니다.">
+<meta property="og:title" content="마돈다 — 앱으로 만나는 경마 기록">
+<meta property="og:description" content="경마 기록을 보기 쉽게 정리하는 정보 서비스, 앱으로 준비 중입니다.">
 <meta property="og:type" content="website">
 <!--
   ============================================================
-  madonda.kr 점검/준비 중 페이지 — 단일 파일, 외부 의존 0.
-  폰트·이미지·스크립트를 외부에서 받지 않으므로 어디에 올려도 그대로 뜬다
-  (nginx 루트 / GitHub Pages / 오브젝트 스토리지 정적 호스팅 / 도메인 파킹).
+  madonda.kr 랜딩 — 단일 파일, 외부 의존 0. (GitHub Pages 서빙)
 
-  ⚠️ 문구 원칙 (docs/DESIGN_SYSTEM.md §0 정직성):
+  역할: 웹 서비스는 닫혀 있고, 이 페이지는 **앱 설치로 연결하는 입구**다.
+  앱이 스토어에 출시되면 .store-btn 의 href 를 채우고 aria-disabled 를 지운다.
+  (공식 스토어 배지는 출시 후 교체 — 출시 전에 배지를 쓰면 안 된다.)
+
+  ⚠️ 문구 원칙 (horse-racing-web/docs/DESIGN_SYSTEM.md §0 정직성):
      - 마권 구매·베팅을 권유하는 표현을 쓰지 않는다.
      - 적중·수익을 약속하거나 암시하지 않는다. 숫자를 쓰지 않는다.
-     - 재개 날짜를 단정하지 않는다(지키지 못할 약속이 된다).
-     색 토큰은 DESIGN_SYSTEM.md 승인값. 그린 글자는 반드시 흰 배경 위에만
-     (#2C7F5F 는 회색 배경 #F4F4F5 위에서 4.43:1 로 AA 미달).
-
-  TODO(청록): 문의 이메일을 정하면 아래 .contact 블록의 주소를 채울 것.
-              정하기 전에는 블록째 비워 두는 편이 낫다(없는 주소를 적지 않는다).
+     - 출시 날짜를 단정하지 않는다(지키지 못할 약속이 된다).
+     색 토큰은 DESIGN_SYSTEM.md 승인값. 그린 글자는 반드시 흰 배경 위에만.
   ============================================================
 -->
 <style>
@@ -100,13 +98,42 @@
   .lead { margin: 0 0 0.75rem; color: var(--text-secondary); font-size: 0.9375rem; }
   .lead:last-child { margin-bottom: 0; }
 
+  /* 스토어 버튼 — 출시 전엔 '준비 중' 비활성 상태 */
+  .stores { display: flex; flex-direction: column; gap: 0.625rem; margin-top: 1.5rem; }
+  .store-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.875rem 1.125rem;
+    text-decoration: none;
+    color: var(--text-primary);
+    background: var(--surface);
+  }
+  .store-btn[aria-disabled="true"] { cursor: default; }
+  .store-btn .icon { flex: 0 0 auto; width: 1.75rem; height: 1.75rem; color: var(--text-secondary); }
+  .store-btn .label { display: block; line-height: 1.4; }
+  .store-btn .label small { display: block; font-size: 0.75rem; color: var(--text-tertiary); font-weight: 400; }
+  .store-btn .label strong { font-size: 0.9375rem; font-weight: 700; }
+  .store-btn .soon {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.125rem 0.625rem;
+    white-space: nowrap;
+  }
+  .stores-note { margin: 0.875rem 0 0; font-size: 0.8125rem; color: var(--text-tertiary); }
+
   /* 원칙 목록 */
   h2 {
     font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: var(--text-tertiary);
-    text-transform: none;
     margin: 0 0 1rem;
   }
   ul.principles { list-style: none; margin: 0; padding: 0; }
@@ -123,13 +150,20 @@
     text-align: center;
     margin: 0 0 0.5rem;
   }
-  .contact { text-align: center; font-size: 0.8125rem; color: var(--text-secondary); }
-  .contact a { color: var(--primary-strong); }
+  .disclaimer {
+    font-size: 0.8125rem;
+    color: var(--text-tertiary);
+    text-align: center;
+    margin: 0 0 0.75rem;
+  }
   footer { margin-top: 2rem; text-align: center; font-size: 0.75rem; color: var(--text-tertiary); }
 
   @media (min-width: 40rem) {
     .card { padding: 2.5rem 2.25rem; }
     h1 { font-size: 1.5rem; }
+    .stores { flex-direction: row; }
+    .store-btn { flex: 1; }
+    .store-btn .soon { margin-left: auto; }
   }
 </style>
 </head>
@@ -143,19 +177,41 @@
 
   <main>
     <section class="card">
-      <span class="status">개편 준비 중</span>
-      <h1>지금은 잠시 문을 닫고,<br>서비스를 다시 만들고 있습니다.</h1>
+      <span class="status">앱 준비 중</span>
+      <h1>마돈다는 이제<br>앱으로 만납니다.</h1>
       <p class="lead">
-        화면 구성과 데이터를 처음부터 다시 손보는 중입니다. 준비가 되는 대로
-        이 주소에서 다시 만나실 수 있습니다.
+        웹 화면은 문을 닫고, 경마장에서도 이동 중에도 보기 편한 앱으로
+        처음부터 다시 만들고 있습니다. 오늘의 경주와 지난 기록을
+        앱에서 한눈에 볼 수 있게 준비하는 중입니다.
       </p>
       <p class="lead">
-        재개 일정은 아직 정해지지 않았습니다. 확정되면 이곳에 먼저 안내하겠습니다.
+        출시 일정은 아직 정해지지 않았습니다. 준비가 되면 아래 버튼이 열립니다.
       </p>
+
+      <!-- 출시 시: href 채우고 aria-disabled 제거, .soon 배지 삭제, 공식 스토어 배지로 교체 -->
+      <div class="stores">
+        <a class="store-btn" aria-disabled="true" role="link" tabindex="-1">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.94c1.5 0 2.75-.67 3.95-.67 1.17 0 2.09.6 3.27.6.55 0 1.03-.1 1.45-.28-1.02-.53-1.9-1.54-2.37-2.84-.56-1.54-.33-3.3.62-4.57-.83-1.08-2.1-1.74-3.42-1.74-1.37 0-2.3.69-3.5.69-1.23 0-2.27-.69-3.6-.69-1.9 0-3.9 1.56-3.9 4.73 0 3.27 2.44 6.77 4.37 6.77 1.03 0 1.77-.67 3.13-.67z"/>
+            <path d="M14.9 7.3c.63-.77 1.1-1.84 1.1-2.92 0-.15-.01-.3-.04-.42-1.05.04-2.32.7-3.07 1.58-.58.66-1.12 1.73-1.12 2.81 0 .17.03.33.04.38.07.01.17.03.28.03.94 0 2.13-.63 2.81-1.46z"/>
+          </svg>
+          <span class="label"><small>iPhone</small><strong>App Store</strong></span>
+          <span class="soon">준비 중</span>
+        </a>
+        <a class="store-btn" aria-disabled="true" role="link" tabindex="-1">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 3.5v17l11-8.5z"/>
+            <path d="M5 3.5l8.5 6.5M5 20.5l8.5-6.5M16 12l3.2-1.8c.9.5.9 3.1 0 3.6z"/>
+          </svg>
+          <span class="label"><small>Android</small><strong>Google Play</strong></span>
+          <span class="soon">준비 중</span>
+        </a>
+      </div>
+      <p class="stores-note">스토어 심사가 끝나는 대로 이 페이지에서 바로 설치할 수 있습니다.</p>
     </section>
 
     <section class="card">
-      <h2>다시 열 때도 지킬 것</h2>
+      <h2>앱에서도 지킬 것</h2>
       <ul class="principles">
         <li>
           <span class="p-title">마권을 팔지도, 중개하지도 않습니다</span>
@@ -188,14 +244,11 @@
       </ul>
     </section>
 
+    <p class="disclaimer">마돈다는 결과를 보장하지 않는 정보 서비스입니다.</p>
     <p class="notice">
       경마 관련 어려움이 있다면 한국도박문제예방치유원 상담전화 <strong>1336</strong>
       (24시간, 무료)에서 도움을 받을 수 있습니다.
     </p>
-
-    <!-- TODO(청록): 문의 주소 확정 전까지 이 블록은 주석으로 둔다.
-    <p class="contact">문의 <a href="mailto:__문의_이메일__">__문의_이메일__</a></p>
-    -->
   </main>
 
   <footer>
