@@ -3,52 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>마돈다 — 앱으로 만나는 경마 기록</title>
-<meta name="description" content="마돈다는 경마 기록과 데이터를 보기 쉽게 정리해 보여주는 정보 서비스입니다. 이제 앱으로 준비하고 있습니다.">
+<title>마돈다 — 데이터로 보는 가장 쉬운 경마</title>
+<meta name="description" content="경마가 처음이어도 읽을 수 있게. 마돈다는 출전표와 경주 기록을 보기 쉬운 카드로 정리해 주는 경마 정보 앱입니다.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="마돈다 — 앱으로 만나는 경마 기록">
-<meta property="og:description" content="경마 기록을 보기 쉽게 정리하는 정보 서비스, 앱으로 준비 중입니다.">
+<meta property="og:title" content="마돈다 — 데이터로 보는 가장 쉬운 경마">
+<meta property="og:description" content="복잡한 출전표와 전적을 보기 쉬운 카드로. 경마 입문자를 위한 정보 앱, 출시 준비 중입니다.">
 <meta property="og:type" content="website">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <!--
   ============================================================
-  madonda.kr 랜딩 — 단일 파일, 외부 의존 0. (GitHub Pages 서빙)
+  madonda.kr 랜딩 — 단일 HTML (GitHub Pages 서빙) · 2026-12-03 전면 개편
 
   역할: 웹 서비스는 닫혀 있고, 이 페이지는 **앱 설치로 연결하는 입구**다.
-  앱이 스토어에 출시되면 .store-btn 의 href 를 채우고 aria-disabled 를 지운다.
-  (공식 스토어 배지는 출시 후 교체 — 출시 전에 배지를 쓰면 안 된다.)
+  - 라이트 테마 고정 (horse-racing-web/docs/DESIGN_SYSTEM.md 승인 토큰).
+    다크 모드 비대응은 의도다 — "웹이 너무 검다" 피드백(2026-12-03)에 따라
+    기존 마돈다(흰 바탕 + 그린) 디자인으로 고정했다.
+  - '이번 주 경주' 섹션은 ./data/index.json 을 fetch 해 그린다(발행 파이프라인 산출물).
+  - 구독 990원/월은 **출시 예정가 예고**다. 결제 기능 없음(전략 1단계: 무료 베타).
+  - 앱 출시 시: .store-btn 의 href 채우고 aria-disabled 제거, .soon 배지 삭제,
+    공식 스토어 배지로 교체, robots noindex 제거.
 
-  ⚠️ 문구 원칙 (horse-racing-web/docs/DESIGN_SYSTEM.md §0 정직성):
-     - 마권 구매·베팅을 권유하는 표현을 쓰지 않는다.
-     - 적중·수익을 약속하거나 암시하지 않는다. 숫자를 쓰지 않는다.
-     - 출시 날짜를 단정하지 않는다(지키지 못할 약속이 된다).
-     색 토큰은 DESIGN_SYSTEM.md 승인값. 그린 글자는 반드시 흰 배경 위에만.
+  ⚠️ 문구 원칙 (MADONDA_STRATEGY.md §7·§7-1):
+     - 마권 구매·베팅 권유 표현 금지. 적중·수익 약속/암시 금지. 적중률 숫자 금지.
+     - 출시 날짜를 단정하지 않는다.
+     - 필수 고지: "마돈다는 결과를 보장하지 않는 정보 서비스입니다."
+     그린 글자(--primary-strong)는 반드시 흰 배경 위에만 (대비 4.87).
+     #3AAA7F 는 큰 면적 장식 전용(글자 금지, 대비 2.90).
   ============================================================
 -->
 <style>
   :root {
-    --primary:        #3AAA7F;
-    --primary-strong: #2C7F5F;
+    --primary:        #3AAA7F;  /* 큰 면적 장식 전용 */
+    --primary-strong: #2C7F5F;  /* 글자·아이콘·버튼 배경 */
+    --primary-hover:  #2F8F6A;
+    --primary-subtle: #E2F4EC;
+    --primary-faint:  #ECFDF5;
     --text-primary:   #18181B;
     --text-secondary: #45454C;
     --text-tertiary:  #636369;
     --background:     #F4F4F5;
     --surface:        #FFFFFF;
     --border:         #E4E4E7;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --primary:        #4FC095;
-      --primary-strong: #7FD9B5;
-      --text-primary:   #F4F4F5;
-      --text-secondary: #C9C9CF;
-      --text-tertiary:  #A1A1AA;
-      --background:     #141417;
-      --surface:        #1D1D21;
-      --border:         #33333A;
-    }
+    --radius:         16px;
+    --shadow: 0 1px 2px rgba(24,24,27,.04), 0 8px 24px rgba(24,24,27,.06);
   }
 
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   html, body { margin: 0; padding: 0; }
   body {
     font-family: "Pretendard Variable", Pretendard, "Noto Sans KR",
@@ -58,58 +59,62 @@
     color: var(--text-primary);
     line-height: 1.7;
     -webkit-text-size-adjust: 100%;
-    display: flex;
-    justify-content: center;
-    padding: 2.5rem 1.25rem 4rem;
-    min-height: 100vh;
   }
-  .wrap { width: 100%; max-width: 40rem; }
+  .num { font-variant-numeric: tabular-nums; }
+  img { max-width: 100%; }
 
-  /* 브랜드 */
-  .brand { text-align: center; margin-bottom: 2.5rem; }
-  .wordmark {
-    font-size: 1.75rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin: 0 0 0.375rem;
-  }
-  .wordmark .year { color: var(--text-tertiary); font-weight: 600; font-size: 1.125rem; }
-  .tagline { margin: 0; font-size: 0.875rem; color: var(--text-secondary); }
+  .container { width: 100%; max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
 
-  /* 카드 — 그린 글자를 쓰는 블록이라 배경을 흰색으로 명시한다 */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 2rem 1.5rem;
-    margin-bottom: 1.25rem;
+  /* ───────── 상단 바 ───────── */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
   }
-  .status {
-    display: inline-block;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: var(--primary-strong);
-    border: 1px solid var(--primary-strong);
-    border-radius: 999px;
-    padding: 0.25rem 0.75rem;
-    margin-bottom: 1rem;
+  .topbar-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 3.5rem;
   }
-  h1 { font-size: 1.375rem; line-height: 1.5; margin: 0 0 0.875rem; letter-spacing: -0.01em; }
-  .lead { margin: 0 0 0.75rem; color: var(--text-secondary); font-size: 0.9375rem; }
-  .lead:last-child { margin-bottom: 0; }
+  .logo { font-weight: 800; font-size: 1.0625rem; letter-spacing: -0.02em; color: var(--text-primary); text-decoration: none; }
+  .logo .year { color: var(--text-tertiary); font-weight: 600; font-size: 0.875rem; }
+  .top-cta {
+    font-size: 0.8125rem; font-weight: 700; color: #fff;
+    background: var(--primary-strong);
+    border-radius: 999px; padding: 0.4375rem 1rem; text-decoration: none;
+  }
+  .top-cta:hover { background: var(--primary-hover); }
 
-  /* 스토어 버튼 — 출시 전엔 '준비 중' 비활성 상태 */
-  .stores { display: flex; flex-direction: column; gap: 0.625rem; margin-top: 1.5rem; }
+  /* ───────── 히어로 ───────── */
+  .hero {
+    background: linear-gradient(180deg, var(--primary-faint) 0%, var(--background) 92%);
+    padding: 3.5rem 0 3rem;
+  }
+  .hero-grid { display: grid; gap: 2.5rem; align-items: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.375rem;
+    font-size: 0.8125rem; font-weight: 700; color: var(--primary-strong);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 0.3125rem 0.875rem; margin-bottom: 1.25rem;
+  }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary-strong); }
+  .hero h1 {
+    font-size: 2rem; line-height: 1.35; letter-spacing: -0.02em;
+    margin: 0 0 1rem; font-weight: 800;
+  }
+  .hero .lead {
+    margin: 0 0 1.75rem; color: var(--text-secondary);
+    font-size: 1.0313rem; max-width: 26rem;
+  }
+
+  .stores { display: flex; flex-direction: column; gap: 0.625rem; max-width: 26rem; }
   .store-btn {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 0.875rem 1.125rem;
-    text-decoration: none;
-    color: var(--text-primary);
-    background: var(--surface);
+    display: flex; align-items: center; gap: 0.75rem;
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 0.875rem 1.125rem; text-decoration: none;
+    color: var(--text-primary); background: var(--surface);
+    box-shadow: var(--shadow);
   }
   .store-btn[aria-disabled="true"] { cursor: default; }
   .store-btn .icon { flex: 0 0 auto; width: 1.75rem; height: 1.75rem; color: var(--text-secondary); }
@@ -117,24 +122,131 @@
   .store-btn .label small { display: block; font-size: 0.75rem; color: var(--text-tertiary); font-weight: 400; }
   .store-btn .label strong { font-size: 0.9375rem; font-weight: 700; }
   .store-btn .soon {
-    margin-left: auto;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--text-tertiary);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.125rem 0.625rem;
-    white-space: nowrap;
+    margin-left: auto; font-size: 0.75rem; font-weight: 700;
+    color: var(--primary-strong); background: var(--surface);
+    border: 1px solid var(--primary-subtle); background: var(--primary-faint);
+    border-radius: 999px; padding: 0.125rem 0.625rem; white-space: nowrap;
   }
   .stores-note { margin: 0.875rem 0 0; font-size: 0.8125rem; color: var(--text-tertiary); }
 
-  /* 원칙 목록 */
-  h2 {
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--text-tertiary);
-    margin: 0 0 1rem;
+  /* 폰 목업 — 장식. 큰 면적이므로 #3AAA7F 그라데이션 허용 */
+  .mock-wrap { display: flex; justify-content: center; }
+  .phone {
+    width: 272px; border-radius: 40px; background: #18181B;
+    padding: 10px; box-shadow: 0 24px 48px rgba(24,24,27,.18);
+  }
+  .screen {
+    background: #F4F4F5; border-radius: 31px; overflow: hidden;
+    font-size: 11.5px; line-height: 1.5;
+  }
+  .scr-head {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-strong) 100%);
+    color: #fff; padding: 1.75rem 1.125rem 1rem;
+  }
+  .scr-head .kicker { font-size: 10px; font-weight: 700; opacity: .9; letter-spacing: .06em; }
+  .scr-head .date { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .scr-body { padding: 0.75rem 0.75rem 1rem; }
+  .scr-card {
+    background: #fff; border-radius: 14px; padding: 0.75rem 0.875rem;
+    box-shadow: 0 1px 3px rgba(24,24,27,.07); margin-bottom: 0.625rem;
+  }
+  .scr-venue { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.375rem; }
+  .scr-venue b { font-size: 13px; }
+  .scr-venue span { font-size: 10px; color: var(--text-tertiary); }
+  .scr-race { display: flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0; border-top: 1px solid #F0F0F1; }
+  .scr-race .chip {
+    flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px;
+    background: var(--primary-faint); color: var(--primary-strong);
+    font-weight: 800; font-size: 10px; display: grid; place-items: center;
+  }
+  .scr-race .meta { color: var(--text-tertiary); font-size: 10px; }
+  .scr-race .name { font-weight: 700; font-size: 11.5px; }
+  .scr-foot { text-align: center; font-size: 9px; color: var(--text-tertiary); padding-bottom: 0.25rem; }
+
+  /* ───────── 공통 섹션 ───────── */
+  section { padding: 3rem 0; }
+  .sec-kicker {
+    font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.05em;
+    color: var(--primary-strong); margin: 0 0 0.375rem;
+  }
+  .sec-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 0.5rem; }
+  .sec-sub { margin: 0 0 1.75rem; color: var(--text-secondary); font-size: 0.9375rem; }
+
+  /* 이번 주 경주 */
+  #week-grid { display: grid; gap: 0.875rem; grid-template-columns: 1fr; }
+  .day-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem 1.375rem; box-shadow: var(--shadow);
+  }
+  .day-top { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .day-date { font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; }
+  .day-today {
+    font-size: 0.6875rem; font-weight: 800; color: #fff;
+    background: var(--primary-strong); border-radius: 999px; padding: 0.0625rem 0.5rem;
+  }
+  .venue-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: 0.625rem; }
+  .venue-chip {
+    font-size: 0.8125rem; font-weight: 700; color: var(--primary-strong);
+    background: var(--primary-faint); border-radius: 8px; padding: 0.1875rem 0.625rem;
+  }
+  .day-meta { font-size: 0.8438rem; color: var(--text-tertiary); }
+  .week-note { margin: 1rem 0 0; font-size: 0.8125rem; color: var(--text-tertiary); }
+
+  /* 기능 카드 */
+  .feat-grid { display: grid; gap: 0.875rem; grid-template-columns: 1fr; }
+  .feat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow);
+  }
+  .feat .f-icon {
+    width: 2.5rem; height: 2.5rem; border-radius: 12px;
+    background: var(--primary-faint); color: var(--primary-strong);
+    display: grid; place-items: center; margin-bottom: 0.875rem;
+  }
+  .feat .f-icon svg { width: 1.25rem; height: 1.25rem; }
+  .feat h3 { font-size: 1rem; font-weight: 800; margin: 0 0 0.375rem; letter-spacing: -0.01em; }
+  .feat p { margin: 0; font-size: 0.875rem; color: var(--text-secondary); }
+
+  /* 요금 */
+  .plans { display: grid; gap: 0.875rem; grid-template-columns: 1fr; }
+  .plan {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.75rem 1.5rem; box-shadow: var(--shadow);
+  }
+  .plan.highlight { border: 2px solid var(--primary-strong); position: relative; }
+  .plan .p-flag {
+    position: absolute; top: -0.8125rem; left: 1.25rem;
+    font-size: 0.75rem; font-weight: 800; color: #fff;
+    background: var(--primary-strong); border-radius: 999px; padding: 0.1875rem 0.75rem;
+  }
+  .plan h3 { margin: 0 0 0.25rem; font-size: 1.0625rem; font-weight: 800; }
+  .plan .price { margin: 0 0 1rem; }
+  .plan .price strong { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+  .plan .price span { font-size: 0.875rem; color: var(--text-tertiary); }
+  .plan ul { list-style: none; margin: 0 0 1.25rem; padding: 0; }
+  .plan li {
+    font-size: 0.875rem; color: var(--text-secondary);
+    padding: 0.4375rem 0 0.4375rem 1.5rem; position: relative;
+  }
+  .plan li::before {
+    content: ""; position: absolute; left: 0; top: 0.8125rem;
+    width: 0.875rem; height: 0.875rem;
+    background: var(--primary-strong);
+    -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>') center/contain no-repeat;
+            mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>') center/contain no-repeat;
+  }
+  .plan .p-cta {
+    display: block; text-align: center; font-size: 0.875rem; font-weight: 700;
+    border-radius: 10px; padding: 0.75rem 1rem; text-decoration: none;
+  }
+  .p-cta.solid { background: var(--primary-strong); color: #fff; }
+  .p-cta.ghost { border: 1px solid var(--border); color: var(--text-tertiary); background: var(--surface); cursor: default; }
+  .plans-note { margin: 1.125rem 0 0; font-size: 0.8125rem; color: var(--text-tertiary); }
+
+  /* 원칙 */
+  .principles-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.75rem 1.5rem; box-shadow: var(--shadow);
   }
   ul.principles { list-style: none; margin: 0; padding: 0; }
   ul.principles li { padding: 0.875rem 0; border-top: 1px solid var(--border); }
@@ -143,53 +255,75 @@
   .p-title { display: block; font-weight: 700; font-size: 0.9375rem; margin-bottom: 0.1875rem; }
   .p-body { display: block; font-size: 0.875rem; color: var(--text-secondary); }
 
-  /* 하단 */
-  .notice {
-    font-size: 0.8125rem;
-    color: var(--text-tertiary);
-    text-align: center;
-    margin: 0 0 0.5rem;
+  /* FAQ */
+  .faq { display: grid; gap: 0.625rem; }
+  .faq details {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 0.375rem 1.25rem;
   }
-  .disclaimer {
-    font-size: 0.8125rem;
-    color: var(--text-tertiary);
-    text-align: center;
-    margin: 0 0 0.75rem;
+  .faq summary {
+    cursor: pointer; font-weight: 700; font-size: 0.9375rem;
+    padding: 0.75rem 0; list-style: none; position: relative;
   }
-  footer { margin-top: 2rem; text-align: center; font-size: 0.75rem; color: var(--text-tertiary); }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: "+"; position: absolute; right: 0; color: var(--text-tertiary); font-weight: 400;
+  }
+  .faq details[open] summary::after { content: "–"; }
+  .faq .a { margin: 0 0 1rem; font-size: 0.875rem; color: var(--text-secondary); }
 
-  @media (min-width: 40rem) {
-    .card { padding: 2.5rem 2.25rem; }
-    h1 { font-size: 1.5rem; }
+  /* 하단 */
+  .bottom-cta {
+    text-align: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem 1.5rem; box-shadow: var(--shadow);
+  }
+  .bottom-cta h2 { font-size: 1.375rem; font-weight: 800; margin: 0 0 0.5rem; letter-spacing: -0.02em; }
+  .bottom-cta p { margin: 0 0 1.5rem; color: var(--text-secondary); font-size: 0.9375rem; }
+  .bottom-cta .stores { margin: 0 auto; }
+
+  .legal { padding: 2.5rem 0 3.5rem; text-align: center; }
+  .disclaimer { font-size: 0.8125rem; color: var(--text-tertiary); margin: 0 0 0.5rem; }
+  .notice { font-size: 0.8125rem; color: var(--text-tertiary); margin: 0 0 1.25rem; }
+  footer { font-size: 0.75rem; color: var(--text-tertiary); }
+
+  /* ───────── 데스크톱 ───────── */
+  @media (min-width: 46rem) {
+    .hero { padding: 4.5rem 0 4rem; }
+    .hero-grid { grid-template-columns: 1.15fr 0.85fr; }
+    .hero h1 { font-size: 2.5rem; }
     .stores { flex-direction: row; }
     .store-btn { flex: 1; }
-    .store-btn .soon { margin-left: auto; }
+    #week-grid { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+    .feat-grid { grid-template-columns: repeat(3, 1fr); }
+    .plans { grid-template-columns: repeat(2, 1fr); max-width: 44rem; margin: 0 auto; }
+    .bottom-cta { padding: 3.25rem 2rem; }
+    .bottom-cta .stores { max-width: 30rem; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header class="brand">
-    <p class="wordmark">마돈다 <span class="year">1922</span></p>
-    <p class="tagline">경마 기록을 보기 쉽게 정리하는 정보 서비스</p>
-  </header>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <a class="logo" href="#">마돈다 <span class="year">1922</span></a>
+    <a class="top-cta" href="#stores">앱 설치</a>
+  </div>
+</div>
 
-  <main>
-    <section class="card">
-      <span class="status">앱 준비 중</span>
-      <h1>마돈다는 이제<br>앱으로 만납니다.</h1>
+<!-- ───────── 히어로 ───────── -->
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="badge"><span class="dot"></span>앱 출시 준비 중</span>
+      <h1>경마, 처음이어도<br>읽을 수 있게.</h1>
       <p class="lead">
-        웹 화면은 문을 닫고, 경마장에서도 이동 중에도 보기 편한 앱으로
-        처음부터 다시 만들고 있습니다. 오늘의 경주와 지난 기록을
-        앱에서 한눈에 볼 수 있게 준비하는 중입니다.
-      </p>
-      <p class="lead">
-        출시 일정은 아직 정해지지 않았습니다. 준비가 되면 아래 버튼이 열립니다.
+        복잡한 출전표와 전적을 보기 쉬운 카드로 정리했습니다.
+        마돈다는 경마가 처음인 사람을 위한 가장 쉬운 경주 정보 앱입니다.
       </p>
 
       <!-- 출시 시: href 채우고 aria-disabled 제거, .soon 배지 삭제, 공식 스토어 배지로 교체 -->
-      <div class="stores">
+      <div class="stores" id="stores">
         <a class="store-btn" aria-disabled="true" role="link" tabindex="-1">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 20.94c1.5 0 2.75-.67 3.95-.67 1.17 0 2.09.6 3.27.6.55 0 1.03-.1 1.45-.28-1.02-.53-1.9-1.54-2.37-2.84-.56-1.54-.33-3.3.62-4.57-.83-1.08-2.1-1.74-3.42-1.74-1.37 0-2.3.69-3.5.69-1.23 0-2.27-.69-3.6-.69-1.9 0-3.9 1.56-3.9 4.73 0 3.27 2.44 6.77 4.37 6.77 1.03 0 1.77-.67 3.13-.67z"/>
@@ -208,53 +342,318 @@
         </a>
       </div>
       <p class="stores-note">스토어 심사가 끝나는 대로 이 페이지에서 바로 설치할 수 있습니다.</p>
-    </section>
+    </div>
 
-    <section class="card">
-      <h2>앱에서도 지킬 것</h2>
-      <ul class="principles">
-        <li>
-          <span class="p-title">마권을 팔지도, 중개하지도 않습니다</span>
-          <span class="p-body">
-            마돈다는 공개된 경주 기록과 성적을 정리해 보여주는 정보 서비스입니다.
-            베팅을 받거나 중개하지 않습니다.
-          </span>
-        </li>
-        <li>
-          <span class="p-title">적중이나 수익을 약속하지 않습니다</span>
-          <span class="p-body">
-            예측은 과거 기록을 정리한 참고 지표일 뿐, 결과를 맞힌다는 보장이 아닙니다.
-            그렇게 읽히는 표현과 숫자를 쓰지 않습니다.
-          </span>
-        </li>
-        <li>
-          <span class="p-title">공식 정보가 언제나 먼저입니다</span>
-          <span class="p-body">
-            출전 정보와 배당의 정본은 한국마사회 공식 발표와 경마장 현장 게시입니다.
-            마돈다 화면은 그것을 보기 쉽게 거드는 보완재입니다.
-          </span>
-        </li>
-        <li>
-          <span class="p-title">숫자를 부풀리지 않습니다</span>
-          <span class="p-body">
-            잘된 기록만 골라 보여주지 않고, 표본이 모자란 수치는 아예 표시하지 않습니다.
-            좋지 않은 결과도 그대로 둡니다.
-          </span>
-        </li>
-      </ul>
-    </section>
+    <!-- 폰 목업 (장식) -->
+    <div class="mock-wrap" aria-hidden="true">
+      <div class="phone">
+        <div class="screen">
+          <div class="scr-head">
+            <div class="kicker">오늘의 경주</div>
+            <div class="date">12월 6일 토요일</div>
+          </div>
+          <div class="scr-body">
+            <div class="scr-card">
+              <div class="scr-venue"><b>서울</b><span>11경주</span></div>
+              <div class="scr-race">
+                <span class="chip num">1</span>
+                <span>
+                  <span class="name">1200m · 국6등급</span><br>
+                  <span class="meta num">10:40 발주 · 10두 출전</span>
+                </span>
+              </div>
+              <div class="scr-race">
+                <span class="chip num">2</span>
+                <span>
+                  <span class="name">1400m · 국5등급</span><br>
+                  <span class="meta num">11:15 발주 · 12두 출전</span>
+                </span>
+              </div>
+              <div class="scr-race">
+                <span class="chip num">3</span>
+                <span>
+                  <span class="name">1700m · 혼4등급</span><br>
+                  <span class="meta num">11:50 발주 · 9두 출전</span>
+                </span>
+              </div>
+            </div>
+            <div class="scr-foot">결과를 보장하지 않는 정보 서비스입니다</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
 
-    <p class="disclaimer">마돈다는 결과를 보장하지 않는 정보 서비스입니다.</p>
+<main>
+
+  <!-- ───────── 이번 주 경주 (data/index.json 에서 동적 렌더) ───────── -->
+  <section id="week" hidden>
+    <div class="container">
+      <p class="sec-kicker">이번 주 경주</p>
+      <h2 class="sec-title" id="week-title">다가오는 경주일</h2>
+      <p class="sec-sub">한국마사회 공개 자료를 하루 2번 자동으로 정리합니다. 앱에서는 경주별 출전표까지 볼 수 있습니다.</p>
+      <div id="week-grid"></div>
+      <p class="week-note num" id="week-updated"></p>
+    </div>
+  </section>
+
+  <!-- ───────── 앱 소개 ───────── -->
+  <section>
+    <div class="container">
+      <p class="sec-kicker">앱 소개</p>
+      <h2 class="sec-title">어려운 표는 앱이 읽고,<br>당신은 경주를 즐기세요.</h2>
+      <p class="sec-sub">전문용어 가득한 출마표 대신, 누구나 읽을 수 있는 화면으로.</p>
+      <div class="feat-grid">
+        <div class="feat">
+          <div class="f-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </div>
+          <h3>오늘의 경주 한눈에</h3>
+          <p>경주장별 일정과 발주 시각, 거리·등급·출전 두수를 카드 한 장으로. 경마장에서도 이동 중에도 빠르게 확인합니다.</p>
+        </div>
+        <div class="feat">
+          <div class="f-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          </div>
+          <h3>출전표, 쉽게 풀어서</h3>
+          <p>말과 기수의 기록을 풀어 쓴 설명과 함께. "어떤 말이 매력적인가"를 스스로 읽어낼 수 있게 돕습니다.</p>
+        </div>
+        <div class="feat">
+          <div class="f-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg>
+          </div>
+          <h3>결과와 기록 아카이브</h3>
+          <p>경주가 끝나면 착순이 자동으로 반영됩니다. 지난 경주의 기록을 날짜별로 되짚어 볼 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 요금 ───────── -->
+  <section id="pricing">
+    <div class="container">
+      <p class="sec-kicker">요금</p>
+      <h2 class="sec-title">시작은 전부 무료,<br>더 깊이 보고 싶다면 월 990원.</h2>
+      <p class="sec-sub">커피 한 잔의 4분의 1. 부담 없는 가격을 약속합니다.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>무료</h3>
+          <p class="price"><strong class="num">0원</strong></p>
+          <ul>
+            <li>경주 일정과 출전표</li>
+            <li>경주 결과(착순) 자동 업데이트</li>
+            <li>지난 경주 기록 보기</li>
+          </ul>
+          <a class="p-cta solid" href="#stores">앱 출시 알림에서 만나요</a>
+        </div>
+        <div class="plan highlight">
+          <span class="p-flag">출시 예정</span>
+          <h3>마돈다 플러스</h3>
+          <p class="price"><strong class="num">월 990원</strong> <span>· 출시 후 앱에서 구독</span></p>
+          <ul>
+            <li>무료 기능 전부 포함</li>
+            <li>더 깊은 데이터 화면 (준비 중)</li>
+            <li>관심 말·기수 모아보기 (준비 중)</li>
+          </ul>
+          <a class="p-cta ghost" aria-disabled="true" tabindex="-1">앱 출시 후 열립니다</a>
+        </div>
+      </div>
+      <p class="plans-note">
+        베타 기간에는 모든 기능이 무료입니다. 이미 무료로 공개한 기능을 나중에 유료로 바꾸지 않습니다 —
+        유료는 새로 만드는 기능에만 붙습니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ───────── 원칙 ───────── -->
+  <section>
+    <div class="container">
+      <p class="sec-kicker">서비스 원칙</p>
+      <h2 class="sec-title">앱에서도 지킬 것</h2>
+      <p class="sec-sub">마돈다가 스스로에게 거는 약속입니다.</p>
+      <div class="principles-card">
+        <ul class="principles">
+          <li>
+            <span class="p-title">마권을 팔지도, 중개하지도 않습니다</span>
+            <span class="p-body">
+              마돈다는 공개된 경주 기록과 성적을 정리해 보여주는 정보 서비스입니다.
+              베팅을 받거나 중개하지 않습니다.
+            </span>
+          </li>
+          <li>
+            <span class="p-title">적중이나 수익을 약속하지 않습니다</span>
+            <span class="p-body">
+              모든 지표는 과거 기록을 정리한 참고 자료일 뿐, 결과를 맞힌다는 보장이 아닙니다.
+              그렇게 읽히는 표현과 숫자를 쓰지 않습니다.
+            </span>
+          </li>
+          <li>
+            <span class="p-title">공식 정보가 언제나 먼저입니다</span>
+            <span class="p-body">
+              출전 정보와 배당의 정본은 한국마사회 공식 발표와 경마장 현장 게시입니다.
+              마돈다 화면은 그것을 보기 쉽게 거드는 보완재입니다.
+            </span>
+          </li>
+          <li>
+            <span class="p-title">숫자를 부풀리지 않습니다</span>
+            <span class="p-body">
+              잘된 기록만 골라 보여주지 않고, 표본이 모자란 수치는 아예 표시하지 않습니다.
+              좋지 않은 결과도 그대로 둡니다.
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── FAQ ───────── -->
+  <section>
+    <div class="container">
+      <p class="sec-kicker">자주 묻는 질문</p>
+      <h2 class="sec-title">궁금한 것들</h2>
+      <div class="faq" style="margin-top:1.5rem">
+        <details>
+          <summary>앱은 언제 나오나요?</summary>
+          <p class="a">
+            지금 만들고 있습니다. 지키지 못할 날짜를 말하는 대신, 스토어 심사가 끝나는 대로
+            이 페이지의 설치 버튼을 열겠습니다.
+          </p>
+        </details>
+        <details>
+          <summary>꼭 돈을 내야 하나요?</summary>
+          <p class="a">
+            아니요. 경주 일정·출전표·결과·기록은 무료입니다. 베타 기간에는 전부 무료이고,
+            월 990원의 플러스 구독은 출시 후 새로 만드는 심화 기능에만 붙습니다.
+          </p>
+        </details>
+        <details>
+          <summary>마돈다에서 마권을 살 수 있나요?</summary>
+          <p class="a">
+            아니요. 마돈다는 마권을 팔거나 구매를 연결하지 않는 정보 서비스입니다.
+            경주를 더 재미있게 이해하도록 돕는 것이 마돈다의 일입니다.
+          </p>
+        </details>
+        <details>
+          <summary>로그인이 필요한가요?</summary>
+          <p class="a">
+            아니요. 설치하면 바로 쓸 수 있습니다. 구독처럼 계정이 꼭 필요한 기능이 생길 때
+            간편 로그인을 선택적으로 제공할 예정입니다.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 하단 CTA ───────── -->
+  <section>
+    <div class="container">
+      <div class="bottom-cta">
+        <h2>이번 주말, 경주가 다르게 보일 거예요.</h2>
+        <p>마돈다 앱이 열리면 가장 먼저 만나보세요.</p>
+        <div class="stores">
+          <a class="store-btn" aria-disabled="true" role="link" tabindex="-1">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20.94c1.5 0 2.75-.67 3.95-.67 1.17 0 2.09.6 3.27.6.55 0 1.03-.1 1.45-.28-1.02-.53-1.9-1.54-2.37-2.84-.56-1.54-.33-3.3.62-4.57-.83-1.08-2.1-1.74-3.42-1.74-1.37 0-2.3.69-3.5.69-1.23 0-2.27-.69-3.6-.69-1.9 0-3.9 1.56-3.9 4.73 0 3.27 2.44 6.77 4.37 6.77 1.03 0 1.77-.67 3.13-.67z"/>
+              <path d="M14.9 7.3c.63-.77 1.1-1.84 1.1-2.92 0-.15-.01-.3-.04-.42-1.05.04-2.32.7-3.07 1.58-.58.66-1.12 1.73-1.12 2.81 0 .17.03.33.04.38.07.01.17.03.28.03.94 0 2.13-.63 2.81-1.46z"/>
+            </svg>
+            <span class="label"><small>iPhone</small><strong>App Store</strong></span>
+            <span class="soon">준비 중</span>
+          </a>
+          <a class="store-btn" aria-disabled="true" role="link" tabindex="-1">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 3.5v17l11-8.5z"/>
+              <path d="M5 3.5l8.5 6.5M5 20.5l8.5-6.5M16 12l3.2-1.8c.9.5.9 3.1 0 3.6z"/>
+            </svg>
+            <span class="label"><small>Android</small><strong>Google Play</strong></span>
+            <span class="soon">준비 중</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="legal container">
+    <p class="disclaimer">마돈다는 결과를 보장하지 않는 정보 서비스입니다. 도박을 권장하지 않습니다.</p>
     <p class="notice">
       경마 관련 어려움이 있다면 한국도박문제예방치유원 상담전화 <strong>1336</strong>
       (24시간, 무료)에서 도움을 받을 수 있습니다.
     </p>
-  </main>
+    <footer>마돈다1922 · madonda.kr</footer>
+  </div>
 
-  <footer>
-    <p>마돈다1922 · madonda.kr</p>
-  </footer>
+</main>
 
-</div>
+<script>
+/* 이번 주 경주 — 발행 파이프라인의 index.json 을 읽어 그린다.
+   실패하면 섹션을 숨긴 채로 둔다(페이지는 정적 콘텐츠만으로 완결). */
+(function () {
+  var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function kstToday() {
+    try {
+      return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' })
+        .format(new Date()).replace(/-/g, '');
+    } catch (e) {
+      return new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    }
+  }
+
+  function fmt(yyyymmdd, today) {
+    var y = +yyyymmdd.slice(0, 4), m = +yyyymmdd.slice(4, 6), d = +yyyymmdd.slice(6, 8);
+    var w = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+    return { label: m + '월 ' + d + '일 (' + w + ')', isToday: yyyymmdd === today };
+  }
+
+  fetch('./data/index.json')
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (idx) {
+      var today = kstToday();
+      var upcoming = idx.dates
+        .filter(function (x) { return x.date >= today; })
+        .sort(function (a, b) { return a.date < b.date ? -1 : 1; })
+        .slice(0, 4);
+
+      var list = upcoming, title = '다가오는 경주일';
+      if (!list.length) {
+        list = idx.dates.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 3).reverse();
+        title = '최근 경주';
+      }
+      if (!list.length) return;
+
+      document.getElementById('week-title').textContent = title;
+      var grid = document.getElementById('week-grid');
+      list.forEach(function (day) {
+        var f = fmt(day.date, today);
+        var card = document.createElement('div');
+        card.className = 'day-card';
+        var chips = day.venues.map(function (v) {
+          return '<span class="venue-chip">' + v + '</span>';
+        }).join('');
+        card.innerHTML =
+          '<div class="day-top"><span class="day-date num">' + f.label + '</span>' +
+          (f.isToday ? '<span class="day-today">오늘</span>' : '') + '</div>' +
+          '<div class="venue-chips">' + chips + '</div>' +
+          '<div class="day-meta num">' + day.races + '개 경주 · ' +
+          (day.has_results ? '결과 반영됨' : '발주 전') + '</div>';
+        grid.appendChild(card);
+      });
+
+      if (idx.generated_at) {
+        var g = new Date(idx.generated_at);
+        if (!isNaN(g)) {
+          var t = new Intl.DateTimeFormat('ko-KR', {
+            timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric',
+            hour: '2-digit', minute: '2-digit', hour12: false
+          }).format(g);
+          document.getElementById('week-updated').textContent = '마지막 갱신 ' + t + ' · 하루 2번 자동 업데이트';
+        }
+      }
+      document.getElementById('week').hidden = false;
+    })
+    .catch(function () { /* 데이터를 못 읽으면 섹션 없이 보여준다 */ });
+})();
+</script>
+
 </body>
 </html>
